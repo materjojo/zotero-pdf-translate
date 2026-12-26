@@ -2,6 +2,11 @@ name: Publish Zotero 11 prerelease
 
 on:
   workflow_dispatch:
+    inputs:
+      intel_mac:
+        description: Use an Intel Mac for the macOS tests
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -10,6 +15,8 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/test.yml
+    with:
+      intel_mac: ${{ inputs.intel_mac }}
 
   publish:
     needs: build
