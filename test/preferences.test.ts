@@ -1,4 +1,4 @@
-import { config } from "../package.json";
+import { config, version } from "../package.json";
 import { getPref, setPref } from "../src/utils/prefs";
 
 type PreferencesWindow = Window & {
@@ -8,11 +8,23 @@ type PreferencesWindow = Window & {
   };
 };
 
-describe("Zotero 11 preferences", function () {
+describe("Zotero 11 integration", function () {
   this.timeout(20000);
 
-  it("loads all four menus and saves a changed translation service", async function () {
+  it("is active and compatible in the Zotero plugin manager", async function () {
     assert.match(Zotero.version, /^11\./);
+    const { AddonManager } = ChromeUtils.importESModule(
+      "resource://gre/modules/AddonManager.sys.mjs",
+    );
+    const plugin = await AddonManager.getAddonByID(config.addonID);
+    assert.equal(plugin?.version, version);
+    assert.isTrue(plugin?.isCompatible);
+    assert.isTrue(plugin?.isActive);
+    const win = Zotero.getMainWindow();
+    assert.isFunction(win?.customElements.get("translator-plugin-panel"));
+  });
+
+  it("loads all four menus and saves a changed translation service", async function () {
     const paneID = `zotero-prefpane-${config.addonRef}`;
     const previous = getPref("translateSource");
     const win = Zotero.Utilities.Internal.openPreferences(

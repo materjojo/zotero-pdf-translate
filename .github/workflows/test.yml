@@ -60,7 +60,9 @@ jobs:
           npm test | tee "$RUNNER_TEMP/tests.log"
           # An early browser exit can otherwise look like a successful run.
           grep -E 'Test run completed - [1-9][0-9]* passed' "$RUNNER_TEMP/tests.log"
-          grep -F 'loads all four menus' "$RUNNER_TEMP/tests.log"
+          grep -Fq 'is active and compatible' "$RUNNER_TEMP/tests.log"
+          grep -Fq 'loads all four menus' "$RUNNER_TEMP/tests.log"
+          grep -Fq 'translates through the running Zotero plugin' "$RUNNER_TEMP/tests.log"
 
   package:
     needs: test

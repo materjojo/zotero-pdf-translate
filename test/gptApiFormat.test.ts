@@ -8,6 +8,7 @@
 import { customGPT2, customGPT3 } from "../src/modules/services/gpt";
 import type { TranslateTask } from "../src/utils/task";
 import { setPref, clearPref } from "../src/utils/prefs";
+import { version } from "../package.json";
 
 import type Addon from "../src/addon";
 
@@ -76,6 +77,21 @@ describe("Custom GPT API format", function () {
       clearPref(`customGPT3.${key}`);
       clearPref(`customGPT2.${key}`);
     }
+  });
+
+  it("translates through the running Zotero plugin and the mock server", async function () {
+    const plugin = (Zotero as unknown as { PDFTranslate: Addon }).PDFTranslate;
+    assert.equal(plugin.api.getVersion(), version);
+    setPref("customGPT2.stream", false);
+    const task = await plugin.api.translate("Zotero integration test", {
+      pluginID: "translate-integration-test",
+      service: "customgpt2",
+      langfrom: "en-US",
+      langto: "zh-CN",
+    });
+    assert.equal(task.status, "success");
+    assert.include(task.result, "path=/v1/chat/completions");
+    assert.include(task.result, "userText=Zotero integration test");
   });
 
   it("sends Anthropic format with stream and parses the text deltas", async function () {

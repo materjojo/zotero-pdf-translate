@@ -1,6 +1,7 @@
 # ![Translate for Zotero](addon/chrome/content/icons/favicon.png)Translate for Zotero
 
-[![zotero target version](https://img.shields.io/badge/Zotero-7/8-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
+[![Zotero 11](https://img.shields.io/badge/Zotero-11-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
+[![Zotero 11 tests and build](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml/badge.svg)](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml)
 [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
 
 _Translate for Zotero_, a.k.a. _Zotero PDF Translate_, is a [Zotero](https://www.zotero.org/) plugin.  
@@ -8,23 +9,27 @@ Translate PDF, EPub, webpage, metadata, annotations, notes to the target languag
 
 [中文文档](https://zotero.yuque.com/books/share/4443494c-c698-4e08-9d1e-ed253390346d)
 
-![](docs/res/translate.gif)
+## Zotero 11 安装说明
+
+这是基于 [windingwind 的 v2.5.0-beta.3](https://github.com/windingwind/zotero-pdf-translate/releases/tag/v2.5.0-beta.3) 的非官方适配版，修复了设置页中翻译服务、词典和语言下拉框无法显示的问题。
+
+1. 登录 GitHub，进入 [Zotero 11 构建记录](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml?query=branch%3Amain)，打开 `main` 分支最近一次成功的运行。
+2. 在 **Artifacts** 中下载 `translate-for-zotero.xpi`。
+3. 打开 Zotero 的 **工具 → 插件 → 齿轮 → 从文件安装插件**，选择该文件。使用原插件 ID 和设置，已安装 2.4.8 的用户可直接覆盖。后续自动更新沿用上游稳定版通道。
+4. 在 **设置 → 翻译** 中确认翻译服务和目标语言，打开 PDF 选取文字试译。
 
 # Quick Start Guide
 
 ## Install
 
-- Download the plugin (.xpi file) from below.
-  - [Latest Stable](https://github.com/windingwind/zotero-pdf-translate/releases/latest)
-  - [All Releases](https://github.com/windingwind/zotero-pdf-translate/releases)
+This unofficial build targets Zotero 11. It keeps the original plugin ID, preferences and stable update feed. A newer compatible stable version from [upstream](https://github.com/windingwind/zotero-pdf-translate) can replace it when automatic updates are enabled.
 
-  _Note_ If you're using Firefox as your browser, right-click the `.xpi` and select "Save As.."
+1. Sign in to GitHub and open the latest successful [Zotero 11 run on main](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml?query=branch%3Amain).
+2. Download `translate-for-zotero.xpi` from **Artifacts**.
+3. In Zotero, choose **Tools → Plugins → ⚙ → Install Plugin From File** and select the XPI.
+4. Check your translation service and target language in **Settings → Translate**.
 
-- In Zotero click `Tools` in the top menu bar and then click `Plugins`
-- Go to the Extensions page and then click the gear icon in the top right.
-- Select `Install Plugin from file`.
-- Browse to where you downloaded the `.xpi` file and select it.
-- Finish!
+![](docs/res/translate.gif)
 
 ## Usage
 
@@ -285,16 +290,7 @@ See [Pot](https://github.com/pot-app/pot-desktop?tab=readme-ov-file#%E5%A4%96%E9
 
 This plugin is built based on the [Zotero Plugin Template](https://github.com/windingwind/zotero-plugin-template). See the setup and debug details there.
 
-To startup, run
-
-```bash
-git clone https://github.com/windingwind/zotero-pdf-translate.git
-cd zotero-pdf-translate
-npm install
-npm run build
-```
-
-The plugin is built to `./build/*.xpi`.
+To rebuild this fork, open [Actions → Zotero 11](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml), choose **Run workflow**, and select `main`. GitHub Actions runs the tests in isolated Zotero 11.0 profiles on macOS and Linux. Once both jobs pass, the packaging job builds and checks the XPI and records its SHA-256 digest in the run summary.
 
 ### Contributing
 
