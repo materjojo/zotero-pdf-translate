@@ -13,10 +13,9 @@ Translate PDF, EPub, webpage, metadata, annotations, notes to the target languag
 
 这是基于 [windingwind 的 v2.5.0-beta.3](https://github.com/windingwind/zotero-pdf-translate/releases/tag/v2.5.0-beta.3) 的非官方适配版，修复了设置页中翻译服务、词典和语言下拉框无法显示的问题。
 
-1. 登录 GitHub，进入 [Zotero 11 构建记录](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml?query=branch%3Amain)，打开 `main` 分支最近一次成功的运行。
-2. 在 **Artifacts** 中下载 `translate-for-zotero.xpi`。
-3. 打开 Zotero 的 **工具 → 插件 → 齿轮 → 从文件安装插件**，选择该文件。使用原插件 ID 和设置，已安装 2.4.8 的用户可直接覆盖。后续自动更新沿用上游稳定版通道。
-4. 在 **设置 → 翻译** 中确认翻译服务和目标语言，打开 PDF 选取文字试译。
+1. [下载 translate-for-zotero.xpi](https://github.com/materjojo/zotero-pdf-translate/releases/download/v2.5.0-beta.3.1/translate-for-zotero.xpi)，或在 [Releases](https://github.com/materjojo/zotero-pdf-translate/releases) 查看其他版本。
+2. 打开 Zotero 的 **工具 → 插件 → 齿轮 → 从文件安装插件**，选择该文件。使用原插件 ID 和设置，已安装 2.4.8 的用户可直接覆盖。后续自动更新沿用上游稳定版通道。
+3. 在 **设置 → 翻译** 中确认翻译服务和目标语言，打开 PDF 选取文字试译。
 
 # Quick Start Guide
 
@@ -24,10 +23,9 @@ Translate PDF, EPub, webpage, metadata, annotations, notes to the target languag
 
 This unofficial build targets Zotero 11. It keeps the original plugin ID, preferences and stable update feed. A newer compatible stable version from [upstream](https://github.com/windingwind/zotero-pdf-translate) can replace it when automatic updates are enabled.
 
-1. Sign in to GitHub and open the latest successful [Zotero 11 run on main](https://github.com/materjojo/zotero-pdf-translate/actions/workflows/test.yml?query=branch%3Amain).
-2. Download `translate-for-zotero.xpi` from **Artifacts**.
-3. In Zotero, choose **Tools → Plugins → ⚙ → Install Plugin From File** and select the XPI.
-4. Check your translation service and target language in **Settings → Translate**.
+1. [Download the Zotero 11 XPI](https://github.com/materjojo/zotero-pdf-translate/releases/download/v2.5.0-beta.3.1/translate-for-zotero.xpi) or browse the [releases](https://github.com/materjojo/zotero-pdf-translate/releases).
+2. In Zotero, choose **Tools → Plugins → ⚙ → Install Plugin From File** and select the XPI.
+3. Check your translation service and target language in **Settings → Translate**.
 
 ![](docs/res/translate.gif)
 

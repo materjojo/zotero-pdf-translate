@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    outputs:
+      digest:
+        description: SHA-256 of the checked XPI
+        value: ${{ jobs.package.outputs.digest }}
 
 permissions:
   contents: read
@@ -68,6 +73,8 @@ jobs:
     needs: test
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      digest: ${{ steps.upload.outputs.artifact-digest }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -93,6 +100,7 @@ jobs:
           done
           sha256sum "$xpi" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
+        id: upload
         with:
           path: build/translate-for-zotero.xpi
           archive: false

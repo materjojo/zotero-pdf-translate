@@ -1,53 +1,47 @@
-name: Release
+name: Publish Zotero 11 prerelease
 
 on:
-  push:
-    tags:
-      - v**
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  issues: write
-  pull-requests: write
+  contents: read
 
 jobs:
-  release:
-    runs-on: ubuntu-latest
-    env:
-      GITHUB_TOKEN: ${{ secrets.GitHub_TOKEN }}
+  build:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/test.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/download-artifact@v8
         with:
-          fetch-depth: 0
+          name: translate-for-zotero.xpi
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install deps
-        run: npm install -f
-
-      - name: Build
+      - name: Verify the artifact and publish to this fork
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ needs.build.outputs.digest }}
         run: |
-          npm run build
+          xpi=translate-for-zotero.xpi
+          echo "$DIGEST  $xpi" | sha256sum --check -
+          version=$(unzip -p "$xpi" manifest.json | jq -er .version)
+          gh release create "v$version" "$xpi" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Translate for Zotero $version · Zotero 11" \
+            --prerelease --latest=false --notes-file - <<NOTES
+          这是基于 [windingwind 的 v2.5.0-beta.3](https://github.com/windingwind/zotero-pdf-translate/releases/tag/v2.5.0-beta.3) 的非官方 Zotero 11 适配版，修复了翻译服务、词典和语言下拉框不显示的问题。
 
-      - name: Release to GitHub
-        run: |
-          npm run release
-          # cp build/update.json update.json
-          # cp build/update-beta.json update-beta.json
-          # git add update.json
-          # git add update-beta.json
-          # git commit -m 'chore(publish): synchronizing `update.json`'
-          # git push
-          sleep 1s
+          下载附件 **$xpi**，在 Zotero 中选择 **工具 → 插件 → 齿轮 → 从文件安装插件**。可直接覆盖 2.4.8，保留原插件 ID、设置和上游稳定版更新通道。
 
-      - name: Notify release
-        uses: apexskier/github-release-commenter@v1
-        continue-on-error: true
-        with:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          comment-template: |
-            :rocket: _This ticket has been resolved in {release_tag}. See {release_link} for release notes._
+          This unofficial build targets Zotero 11 and restores the translation, dictionary and language selectors in Settings. Install the XPI via **Tools → Plugins → ⚙ → Install Plugin From File**. It uses the original plugin ID and the upstream stable update feed.
+
+          [Zotero 11.0 tests on macOS and Linux]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) include plugin activation, preferences and a translation request to a mock service.
+
+          SHA-256 \`$DIGEST\`
+          NOTES
