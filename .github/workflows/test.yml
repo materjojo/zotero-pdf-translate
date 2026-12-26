@@ -1,36 +1,97 @@
-name: Test
+name: Zotero 11
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  ZOTERO_VERSION: "11.0"
+
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: "22"
-          cache: "npm"
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc --noEmit -p test/tsconfig.json
 
-      - name: Install dependencies
-        run: npm ci
+      # The scaffold defaults to the Linux beta. Test the stable desktop apps.
+      - name: Set up Zotero on Linux
+        if: runner.os == 'Linux'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 -o zotero.tar.xz \
+            "https://download.zotero.org/client/release/$ZOTERO_VERSION/Zotero-${ZOTERO_VERSION}_linux-x86_64.tar.xz"
+          tar -xf zotero.tar.xz
+          echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$PWD/Zotero_linux-x86_64/zotero" >> "$GITHUB_ENV"
 
-      # The test bundle is built by esbuild, which does not typecheck
-      - name: Typecheck tests
-        run: npx tsc --noEmit -p test/tsconfig.json
+      - name: Set up Zotero on macOS
+        if: runner.os == 'macOS'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fLsS --retry 3 -o Zotero.dmg \
+            "https://download.zotero.org/client/release/$ZOTERO_VERSION/Zotero-$ZOTERO_VERSION.dmg"
+          hdiutil attach -readonly -nobrowse -mountpoint "$PWD/disk" Zotero.dmg
+          ditto disk/Zotero.app Zotero.app
+          hdiutil detach "$PWD/disk"
+          echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$PWD/Zotero.app/Contents/MacOS/zotero" >> "$GITHUB_ENV"
+          # macOS has a window server and doesn't use the Linux Xvfb setup.
+          echo "ZOTERO_SETUP_COMPLETE=1" >> "$GITHUB_ENV"
 
-      # In CI, zotero-plugin-scaffold downloads Zotero, runs it headless
-      # under Xvfb, and exits non-zero if any test fails
-      - name: Run tests
-        run: npm test
+      - name: Run tests in Zotero
+        shell: bash
+        run: |
+          npm test | tee "$RUNNER_TEMP/tests.log"
+          # An early browser exit can otherwise look like a successful run.
+          grep -E 'Test run completed - [1-9][0-9]* passed' "$RUNNER_TEMP/tests.log"
+          grep -F 'loads all four menus' "$RUNNER_TEMP/tests.log"
+
+  package:
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check the installable XPI
+        shell: bash
+        run: |
+          xpi=build/translate-for-zotero.xpi
+          unzip -tq "$xpi"
+          unzip -p "$xpi" manifest.json | jq -e --arg version "$(jq -r .version package.json)" '
+            .version == $version and (.applications.zotero |
+              .id == "zoteropdftranslate@euclpts.com" and
+              .strict_min_version == "11.0" and .strict_max_version == "11.*" and
+              .update_url == "https://github.com/windingwind/zotero-pdf-translate/releases/download/release/update.json")'
+          for file in bootstrap.js chrome/content/scripts/{zoteropdftranslate,preferences,customElements}.js; do
+            unzip -p "$xpi" "$file" > /dev/null
+          done
+          sha256sum "$xpi" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/translate-for-zotero.xpi
+          archive: false
+          if-no-files-found: error

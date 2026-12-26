@@ -12,6 +12,7 @@ import { services } from "./services";
 
 export function registerPrefsWindow() {
   Zotero.PreferencePanes.register({
+    id: `zotero-prefpane-${config.addonRef}`,
     pluginID: config.addonID,
     src: rootURI + "chrome/content/preferences.xhtml",
     // Registers the pane's load handler; inline handlers are blocked by the
